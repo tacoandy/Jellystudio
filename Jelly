@@ -1,0 +1,1647 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jelly Roll Stage Stomp | Jelly Roll Studios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #1f1624 0%, #0d0910 65%, #070509 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .font-display {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-marker {
+      font-family: 'Permanent Marker', cursive;
+    }
+
+    /* Main Stage Frame */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      flex: 1 1 auto;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(245, 158, 11, 0.35),
+        inset 0 0 40px rgba(217, 119, 6, 0.15);
+      background: #120c18;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Custom Arcade Buttons */
+    .arcade-btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .arcade-btn:active, .arcade-btn.is-pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #78350f, 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .arcade-btn-secondary {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1.5px solid #64748b;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .arcade-btn-secondary:active, .arcade-btn-secondary.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+    }
+
+    /* Jelly Roll Studios Bottom Banner */
+    .studios-banner {
+      background: linear-gradient(90deg, #0b080e 0%, #1c1224 25%, #281622 50%, #1c1224 75%, #0b080e 100%);
+      border-top: 2px solid #d97706;
+      box-shadow: 0 -8px 25px rgba(217, 119, 6, 0.18);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+      50% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.8)); }
+    }
+
+    .logo-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="pt-2 px-2 sm:pt-3 sm:px-4 gap-2">
+
+  <!-- Top HUD Header -->
+  <header class="w-full max-w-[920px] flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-900/90 border border-amber-500/35 backdrop-blur-md shadow-lg shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center shadow-inner border border-amber-200/50 shrink-0">
+        <!-- Stage Microphone SVG Icon -->
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display text-lg sm:text-xl tracking-wider text-amber-400 leading-none">STAGE STOMP</h1>
+        <p class="text-[11px] text-slate-400 font-medium hidden xs:block">Catch Mics &bull; Stomp Blown Amps</p>
+      </div>
+    </div>
+
+    <!-- Score, Combo & Voice Health Indicators -->
+    <div class="flex items-center gap-2.5 sm:gap-5">
+      <div class="text-center">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Score</div>
+        <div id="hudScore" class="font-display text-xl sm:text-2xl text-white leading-none">0</div>
+      </div>
+
+      <div class="text-center">
+        <div class="text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">Hype</div>
+        <div id="hudCombo" class="font-display text-xl sm:text-2xl text-amber-400 leading-none">1x</div>
+      </div>
+
+      <div class="text-center">
+        <div class="text-[10px] uppercase tracking-wider text-rose-400 font-semibold">Voice</div>
+        <div id="hudLives" class="flex items-center gap-1 mt-0.5"></div>
+      </div>
+
+      <!-- Test Vocal & Mute Controls -->
+      <div class="flex items-center gap-1.5">
+        <button id="vocalTestBtn" type="button" title="Test Gritty Jelly Roll Live Vocal SFX" class="arcade-btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-amber-300 hover:text-white tracking-wide cursor-pointer">
+          TEST VOCAL
+        </button>
+        <button id="muteBtn" type="button" title="Toggle Audio" aria-label="Toggle Audio" class="arcade-btn-secondary p-2 rounded-xl text-slate-200 hover:text-amber-300 cursor-pointer">
+          <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Canvas Stage Container -->
+  <main id="stageContainer" class="stage-frame">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Non-intrusive Status / Error Toast Banner -->
+    <div id="statusToast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold shadow-lg pointer-events-none"></div>
+
+    <!-- Start / Game Over Overlay Modal -->
+    <div id="overlayModal" class="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20 overflow-y-auto">
+      <div class="max-w-md w-full bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/60 rounded-3xl p-5 sm:p-6 shadow-2xl my-auto">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-widest uppercase mb-2">
+          Live Concert Arcade
+        </div>
+        <h2 id="modalTitle" class="font-display text-4xl sm:text-5xl text-white tracking-wide drop-shadow">
+          JELLY ROLL<br><span class="text-amber-400">STAGE STOMP</span>
+        </h2>
+        <p id="modalSubtitle" class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Catch golden <span class="text-amber-300 font-semibold">Mics</span> &amp; <span class="text-sky-300 font-semibold">Soul Notes</span>, dodge blown speakers, or <span class="text-rose-400 font-bold">JUMP &amp; STOMP / SLAM</span> on top of rowdy amps to belt raw live vocals!
+        </p>
+
+        <!-- Final Stats Box (Hidden on Initial Start) -->
+        <div id="finalStatsBox" class="hidden mt-4 grid grid-cols-2 gap-3 bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+          <div>
+            <div class="text-[11px] uppercase text-slate-400 font-semibold">Final Score</div>
+            <div id="finalScoreText" class="font-display text-3xl text-amber-400">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase text-slate-400 font-semibold">Best Score</div>
+            <div id="bestScoreText" class="font-display text-3xl text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <!-- Controls Guide -->
+        <div class="mt-3.5 grid grid-cols-2 gap-2 text-left text-xs bg-black/45 rounded-xl p-3 border border-slate-800">
+          <div>
+            <span class="text-amber-400 font-bold block">Desktop:</span>
+            <span class="text-slate-300">&larr; &rarr; / A D to Move<br>Space / &uarr; Jump &bull; &darr;/S Slam</span>
+          </div>
+          <div>
+            <span class="text-amber-400 font-bold block">Mobile / Touch:</span>
+            <span class="text-slate-300">Drag on stage or use<br>LEFT, RIGHT &amp; JUMP/SLAM</span>
+          </div>
+        </div>
+
+        <button id="startBtn" type="button" class="arcade-btn mt-4 w-full py-3.5 px-6 rounded-2xl font-display text-2xl text-slate-950 tracking-wider uppercase cursor-pointer">
+          START STAGE
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Responsive Touch & Desktop Action Controls -->
+  <section class="w-full max-w-[920px] flex items-center justify-between gap-2.5 px-1 shrink-0">
+    <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+      <button id="btnLeft" type="button" aria-label="Move Left" class="arcade-btn-secondary flex-1 sm:w-28 py-3 rounded-2xl flex items-center justify-center gap-1 text-white font-display tracking-wider text-base cursor-pointer">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+        <span>LEFT</span>
+      </button>
+      <button id="btnRight" type="button" aria-label="Move Right" class="arcade-btn-secondary flex-1 sm:w-28 py-3 rounded-2xl flex items-center justify-center gap-1 text-white font-display tracking-wider text-base cursor-pointer">
+        <span>RIGHT</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hidden md:block text-xs text-slate-400 font-medium text-center px-2">
+      Stomp enemies from above or tap <span class="text-amber-300 font-bold">JUMP / SLAM</span> mid-air to drop a stage shockwave!
+    </div>
+
+    <button id="btnJump" type="button" aria-label="Jump and Ground Slam" class="arcade-btn px-6 sm:px-10 py-3 rounded-2xl font-display text-lg sm:text-xl text-slate-950 tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer shrink-0">
+      <span id="btnJumpLabel">JUMP / SLAM</span>
+    </button>
+  </section>
+
+  <!-- Prominent Jelly Roll Studios Bottom Banner -->
+  <footer class="studios-banner w-screen py-2 px-4 flex items-center justify-center shrink-0">
+    <div class="max-w-[920px] w-full flex items-center justify-center gap-3">
+      <!-- Custom Jelly Roll Studios Vinyl + Crown Emblem SVG -->
+      <svg class="w-8 h-8 sm:w-9 sm:h-9 logo-glow shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="34" r="24" fill="#18181b" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="32" cy="34" r="17" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="32" cy="34" r="11" stroke="#d97706" stroke-width="1.5"/>
+        <circle cx="32" cy="34" r="6" fill="#dc2626"/>
+        <circle cx="32" cy="34" r="2" fill="#fef3c7"/>
+        <!-- Crown Accent -->
+        <path d="M18 14L23 20L32 11L41 20L46 14L44 23H20L18 14Z" fill="#fbbf24" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5 text-center sm:text-left">
+        <span class="font-display text-lg sm:text-2xl tracking-widest bg-gradient-to-r from-amber-300 via-yellow-400 to-rose-400 bg-clip-text text-transparent drop-shadow">
+          JELLY ROLL STUDIOS
+        </span>
+        <span class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-amber-200/75 font-semibold">
+          Official Nashville Arcade Division
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- DOM References ---
+      const stageContainer = document.getElementById('stageContainer');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudScore = document.getElementById('hudScore');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudLives = document.getElementById('hudLives');
+
+      const overlayModal = document.getElementById('overlayModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSubtitle = document.getElementById('modalSubtitle');
+      const finalStatsBox = document.getElementById('finalStatsBox');
+      const finalScoreText = document.getElementById('finalScoreText');
+      const bestScoreText = document.getElementById('bestScoreText');
+      const startBtn = document.getElementById('startBtn');
+
+      const vocalTestBtn = document.getElementById('vocalTestBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const statusToast = document.getElementById('statusToast');
+
+      // --- Unobtrusive Error & Status Guard ---
+      let toastTimeout = null;
+      function showToast(msg) {
+        if (!statusToast) return;
+        statusToast.textContent = msg;
+        statusToast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          statusToast.classList.add('hidden');
+        }, 3200);
+      }
+
+      window.addEventListener('error', (e) => {
+        console.warn('Stage Stomp guarded error:', e.message);
+      });
+
+      // --- Safe Storage Helper ---
+      function getSavedBestScore() {
+        try {
+          return parseInt(localStorage.getItem('jr_stage_stomp_best') || '0', 10) || 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem('jr_stage_stomp_best', String(val));
+        } catch (_) {
+          // Ignore storage quota / private mode restrictions
+        }
+      }
+
+      // --- Bulletproof Web Audio API Southern Rock-Rap Vocal Synthesizer ---
+      class LiveVocalAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.distortionCurve = this.makeDistortionCurve(320);
+          this.reverbBuffer = null;
+        }
+
+        makeDistortionCurve(amount) {
+          const k = typeof amount === 'number' ? amount : 220;
+          const nSamples = 16384;
+          const curve = new Float32Array(nSamples);
+          const deg = Math.PI / 180;
+          for (let i = 0; i < nSamples; ++i) {
+            const x = (i * 2) / nSamples - 1;
+            curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+          }
+          return curve;
+        }
+
+        createArenaReverbBuffer(ctx, duration, decay) {
+          const sampleRate = ctx.sampleRate || 44100;
+          const length = Math.max(1, Math.floor(sampleRate * duration));
+          const impulse = ctx.createBuffer(2, length, sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              const env = Math.pow(1 - i / length, decay);
+              data[i] = (Math.random() * 2 - 1) * env * 0.42;
+            }
+          }
+          return impulse;
+        }
+
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return false;
+              this.ctx = new AudioCtx();
+              this.reverbBuffer = this.createArenaReverbBuffer(this.ctx, 0.72, 3.0);
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return Boolean(this.ctx);
+          } catch (err) {
+            return false;
+          }
+        }
+
+        playJellyRollVocal(category = 'STOMP', variantIndex = 0) {
+          const phraseBank = {
+            STOMP: [
+              { text: 'YEAH!!', baseFreq: 128, syllables: [{ f1: 760, f2: 1320, pitchMult: 1.25, dur: 0.42 }], grit: 0.34, feedback: false, color: '#fbbf24' },
+              { text: 'SAVE ME!!', baseFreq: 118, syllables: [{ f1: 680, f2: 1580, pitchMult: 1.15, dur: 0.22 }, { f1: 480, f2: 1950, pitchMult: 1.38, dur: 0.28 }], grit: 0.32, feedback: false, color: '#fb7185' },
+              { text: 'SON OF A SINNER!', baseFreq: 112, syllables: [{ f1: 620, f2: 1120, pitchMult: 1.05, dur: 0.14 }, { f1: 720, f2: 1240, pitchMult: 1.12, dur: 0.12 }, { f1: 440, f2: 1850, pitchMult: 1.32, dur: 0.28 }], grit: 0.38, feedback: true, color: '#f59e0b' },
+              { text: 'WHOA-OH!!', baseFreq: 124, syllables: [{ f1: 500, f2: 920, pitchMult: 1.36, dur: 0.24 }, { f1: 660, f2: 1100, pitchMult: 0.96, dur: 0.26 }], grit: 0.30, feedback: false, color: '#38bdf8' }
+            ],
+            COMBO: [
+              { text: 'OH LORD!!', baseFreq: 132, syllables: [{ f1: 520, f2: 900, pitchMult: 1.22, dur: 0.20 }, { f1: 640, f2: 1080, pitchMult: 1.44, dur: 0.26 }], grit: 0.28, feedback: false, color: '#fde047' },
+              { text: 'HALLELUJAH!', baseFreq: 126, syllables: [{ f1: 750, f2: 1350, pitchMult: 1.18, dur: 0.16 }, { f1: 420, f2: 2050, pitchMult: 1.35, dur: 0.18 }, { f1: 720, f2: 1260, pitchMult: 1.48, dur: 0.22 }], grit: 0.30, feedback: false, color: '#34d399' },
+              { text: 'NASHVILLE BABY!', baseFreq: 122, syllables: [{ f1: 740, f2: 1620, pitchMult: 1.28, dur: 0.20 }, { f1: 540, f2: 1780, pitchMult: 1.42, dur: 0.24 }], grit: 0.32, feedback: false, color: '#fbbf24' }
+            ],
+            SLAM: [
+              { text: 'UHHH-YEAH!!', baseFreq: 104, syllables: [{ f1: 580, f2: 1050, pitchMult: 0.92, dur: 0.18 }, { f1: 780, f2: 1380, pitchMult: 1.24, dur: 0.30 }], grit: 0.42, feedback: true, color: '#f97316' },
+              { text: 'SHAKE THE STAGE!', baseFreq: 108, syllables: [{ f1: 560, f2: 1680, pitchMult: 1.12, dur: 0.18 }, { f1: 760, f2: 1420, pitchMult: 1.28, dur: 0.26 }], grit: 0.40, feedback: false, color: '#fb923c' },
+              { text: 'HEAVY ROLL!!', baseFreq: 102, syllables: [{ f1: 590, f2: 1550, pitchMult: 1.08, dur: 0.18 }, { f1: 490, f2: 940, pitchMult: 0.85, dur: 0.28 }], grit: 0.44, feedback: true, color: '#facc15' }
+            ],
+            HAZARD: [
+              { text: 'AWW LORD!!', baseFreq: 114, syllables: [{ f1: 690, f2: 1120, pitchMult: 1.32, dur: 0.22 }, { f1: 540, f2: 960, pitchMult: 0.78, dur: 0.28 }], grit: 0.45, feedback: true, color: '#f43f5e' },
+              { text: 'MY THROAT!!', baseFreq: 118, syllables: [{ f1: 740, f2: 1300, pitchMult: 1.25, dur: 0.16 }, { f1: 520, f2: 920, pitchMult: 0.74, dur: 0.30 }], grit: 0.46, feedback: true, color: '#ef4444' },
+              { text: 'WHOA-UUGH!!', baseFreq: 110, syllables: [{ f1: 480, f2: 900, pitchMult: 1.35, dur: 0.18 }, { f1: 610, f2: 1080, pitchMult: 0.72, dur: 0.28 }], grit: 0.45, feedback: true, color: '#fb7185' }
+            ]
+          };
+
+          const list = phraseBank[category] || phraseBank.STOMP;
+          const chosen = list[Math.abs(variantIndex) % list.length];
+
+          if (this.muted) return chosen;
+
+          try {
+            if (!this.unlock() || !this.ctx) return chosen;
+
+            const now = this.ctx.currentTime;
+            const totalDur = chosen.syllables.reduce((acc, s) => acc + s.dur, 0);
+
+            // Dynamics Compressor
+            const compressor = this.ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-26, now);
+            compressor.knee.setValueAtTime(5, now);
+            compressor.ratio.setValueAtTime(14, now);
+            compressor.attack.setValueAtTime(0.004, now);
+            compressor.release.setValueAtTime(0.18, now);
+
+            // Waveshaper Preamp Overdrive
+            const shaper = this.ctx.createWaveShaper();
+            shaper.curve = this.distortionCurve;
+            shaper.oversample = '2x';
+
+            // Master Gain Envelope
+            const masterGain = this.ctx.createGain();
+            masterGain.gain.setValueAtTime(0.001, now);
+            masterGain.gain.linearRampToValueAtTime(0.55, now + 0.025);
+            masterGain.gain.setValueAtTime(0.48, now + totalDur * 0.72);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, now + totalDur + 0.08);
+
+            // Primary Baritone Vocal Cord Oscillator
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sawtooth';
+
+            // Sub-glottal Vocal Fry Oscillator
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'square';
+            const subGain = this.ctx.createGain();
+            subGain.gain.setValueAtTime(0.45, now);
+
+            // Soulful Vibrato LFO
+            const vibrato = this.ctx.createOscillator();
+            const vibratoGain = this.ctx.createGain();
+            vibrato.frequency.setValueAtTime(6.8 + Math.random() * 2.4, now);
+            vibratoGain.gain.setValueAtTime(8.5, now);
+            vibrato.connect(vibratoGain);
+            vibratoGain.connect(osc1.frequency);
+
+            // Raspy Throat Noise Burst
+            const sampleRate = this.ctx.sampleRate || 44100;
+            const bufferSize = Math.max(1, Math.floor(sampleRate * (totalDur + 0.1)));
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              output[i] = (Math.random() * 2 - 1) * 0.72;
+            }
+            const whiteNoise = this.ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+
+            const noiseFilter = this.ctx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(1650, now);
+            noiseFilter.Q.setValueAtTime(2.2, now);
+
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(chosen.grit, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.02, now + totalDur + 0.05);
+
+            // Parallel Vowel Formant Filters (F1 Throat & F2 Mouth)
+            const formant1 = this.ctx.createBiquadFilter();
+            formant1.type = 'bandpass';
+            formant1.Q.setValueAtTime(5.2, now);
+
+            const formant2 = this.ctx.createBiquadFilter();
+            formant2.type = 'bandpass';
+            formant2.Q.setValueAtTime(6.0, now);
+
+            const formant2Gain = this.ctx.createGain();
+            formant2Gain.gain.setValueAtTime(0.85, now);
+
+            // Schedule Multi-Syllable Pitch & Formant Glides
+            let cursor = now;
+            const jitter = 1 + (Math.random() * 0.08 - 0.04);
+            chosen.syllables.forEach((syl, idx) => {
+              const targetFreq = Math.max(55, chosen.baseFreq * syl.pitchMult * jitter);
+              if (idx === 0) {
+                osc1.frequency.setValueAtTime(targetFreq * 0.88, cursor);
+                osc1.frequency.exponentialRampToValueAtTime(targetFreq, cursor + 0.05);
+                osc2.frequency.setValueAtTime(targetFreq * 0.44, cursor);
+                osc2.frequency.exponentialRampToValueAtTime(targetFreq * 0.5, cursor + 0.05);
+
+                formant1.frequency.setValueAtTime(syl.f1, cursor);
+                formant2.frequency.setValueAtTime(syl.f2, cursor);
+              } else {
+                osc1.frequency.exponentialRampToValueAtTime(targetFreq, cursor + 0.06);
+                osc2.frequency.exponentialRampToValueAtTime(targetFreq * 0.5, cursor + 0.06);
+                formant1.frequency.exponentialRampToValueAtTime(syl.f1, cursor + 0.06);
+                formant2.frequency.exponentialRampToValueAtTime(syl.f2, cursor + 0.06);
+              }
+              if (idx === chosen.syllables.length - 1) {
+                const endBend = category === 'HAZARD' ? 0.76 : 0.94;
+                osc1.frequency.exponentialRampToValueAtTime(Math.max(45, targetFreq * endBend), cursor + syl.dur);
+                osc2.frequency.exponentialRampToValueAtTime(Math.max(25, targetFreq * 0.5 * endBend), cursor + syl.dur);
+              }
+              cursor += syl.dur;
+            });
+
+            // Connect Graph
+            osc1.connect(formant1);
+            osc1.connect(formant2);
+
+            osc2.connect(subGain);
+            subGain.connect(formant1);
+
+            whiteNoise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(formant1);
+            noiseGain.connect(formant2);
+
+            formant2.connect(formant2Gain);
+            formant1.connect(shaper);
+            formant2Gain.connect(shaper);
+
+            shaper.connect(compressor);
+            compressor.connect(masterGain);
+
+            // Arena Reverb Send (if buffer ready)
+            if (this.reverbBuffer) {
+              const convolver = this.ctx.createConvolver();
+              convolver.buffer = this.reverbBuffer;
+              const wetGain = this.ctx.createGain();
+              wetGain.gain.setValueAtTime(0.32, now);
+              compressor.connect(convolver);
+              convolver.connect(wetGain);
+              wetGain.connect(masterGain);
+            }
+
+            // Optional Live Mic Feedback Squeal
+            if (chosen.feedback) {
+              const fbOsc = this.ctx.createOscillator();
+              const fbGain = this.ctx.createGain();
+              fbOsc.type = 'sine';
+              const fbFreq = category === 'HAZARD' ? 2350 : 2850;
+              fbOsc.frequency.setValueAtTime(fbFreq, now + 0.03);
+              fbOsc.frequency.exponentialRampToValueAtTime(fbFreq * 0.82, now + totalDur * 0.85);
+
+              fbGain.gain.setValueAtTime(0.001, now);
+              fbGain.gain.linearRampToValueAtTime(category === 'HAZARD' ? 0.13 : 0.055, now + 0.06);
+              fbGain.gain.exponentialRampToValueAtTime(0.0005, now + totalDur * 0.9);
+
+              fbOsc.connect(fbGain);
+              fbGain.connect(masterGain);
+              fbOsc.start(now + 0.02);
+              fbOsc.stop(now + totalDur);
+            }
+
+            masterGain.connect(this.ctx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            vibrato.start(now);
+            whiteNoise.start(now);
+
+            const stopTime = now + totalDur + 0.08;
+            osc1.stop(stopTime);
+            osc2.stop(stopTime);
+            vibrato.stop(stopTime);
+            whiteNoise.stop(stopTime);
+          } catch (err) {
+            // Audio error is safely swallowed so gameplay never stops
+          }
+
+          return chosen;
+        }
+
+        playCatchSound(combo = 1) {
+          if (this.muted) return;
+          try {
+            if (!this.unlock() || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const base = 330 + Math.min(combo, 12) * 35;
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.5, now + 0.14);
+
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } catch (_) {
+            // Ignore audio playback errors
+          }
+        }
+      }
+
+      const audio = new LiveVocalAudioEngine();
+
+      // Lazily unlock AudioContext on first user gesture anywhere
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => audio.unlock(), { passive: true });
+      });
+
+      // --- Canvas Sizing & Coordinate System ---
+      let logicalWidth = 800;
+      let logicalHeight = 450;
+      const floorHeight = 46;
+
+      // Player Object (Stylized Jelly Roll Musician)
+      const player = {
+        x: 360,
+        y: 310,
+        width: 68,
+        height: 86,
+        vx: 0,
+        vy: 0,
+        speed: 520,
+        jumpForce: -760,
+        gravity: 1950,
+        grounded: true,
+        slamming: false,
+        facing: 1,
+        squashX: 1,
+        squashY: 1,
+        invulnTimer: 0,
+        singAnim: 0
+      };
+
+      function resizeCanvas() {
+        if (!stageContainer || !canvas || !ctx) return;
+        const rect = stageContainer.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width || window.innerWidth || 800));
+        const h = Math.max(200, Math.floor(rect.height || 420));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        logicalWidth = w;
+        logicalHeight = h;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Keep player clamped cleanly inside resized stage
+        const maxX = Math.max(8, logicalWidth - player.width - 8);
+        player.x = Math.max(8, Math.min(maxX, player.x));
+        const groundY = logicalHeight - floorHeight - player.height;
+        if (player.grounded || player.y > groundY) {
+          player.y = groundY;
+          player.grounded = true;
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+      // --- Game State ---
+      let gameState = 'START'; // 'START' | 'PLAYING' | 'GAMEOVER'
+      let score = 0;
+      let bestScore = getSavedBestScore();
+      let combo = 1;
+      let lives = 3;
+      const maxLives = 3;
+      let screenShake = 0;
+      let stageLightsPhase = 0;
+      let vocalEventCounter = 0;
+
+      // Input State
+      const keys = { left: false, right: false };
+      let pointerActive = false;
+      let pointerTargetX = null;
+
+      // Entities
+      let particles = [];
+      let floatingTexts = [];
+      let speechBubbles = [];
+      let items = [];
+      let spawnTimer = 0;
+
+      // --- HUD Updater ---
+      function updateHUD() {
+        hudScore.textContent = score.toLocaleString();
+        hudCombo.textContent = `${combo}x`;
+
+        hudLives.innerHTML = '';
+        for (let i = 0; i < maxLives; i++) {
+          const active = i < lives;
+          const heart = document.createElement('span');
+          heart.className = `inline-block w-3.5 h-3.5 rounded-full transition-transform ${
+            active
+              ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.85)] scale-100'
+              : 'bg-slate-700 scale-90'
+          }`;
+          hudLives.appendChild(heart);
+        }
+      }
+
+      // --- Visual Effects & Speech Bubbles ---
+      function spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 90 + Math.random() * 270;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 80,
+            size: 3 + Math.random() * 4.5,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = '#fbbf24', scale = 1) {
+        floatingTexts.push({
+          x,
+          y,
+          vy: -75,
+          text,
+          color,
+          scale,
+          life: 1.05
+        });
+      }
+
+      function spawnSpeechBubble(text, accentColor = '#fbbf24') {
+        speechBubbles = [{
+          text,
+          accentColor,
+          life: 1.25,
+          popScale: 0.3
+        }];
+      }
+
+      function triggerCharacterVocal(category) {
+        vocalEventCounter++;
+        const phrase = audio.playJellyRollVocal(category, vocalEventCounter);
+        player.singAnim = 0.55;
+        spawnSpeechBubble(phrase.text, phrase.color);
+        return phrase;
+      }
+
+      // --- Game Lifecycle ---
+      function startGame() {
+        resizeCanvas();
+        audio.unlock();
+
+        score = 0;
+        combo = 1;
+        lives = maxLives;
+        items = [];
+        particles = [];
+        floatingTexts = [];
+        speechBubbles = [];
+        spawnTimer = 0.25;
+        vocalEventCounter = 0;
+
+        player.x = logicalWidth / 2 - player.width / 2;
+        player.y = logicalHeight - floorHeight - player.height;
+        player.vx = 0;
+        player.vy = 0;
+        player.grounded = true;
+        player.slamming = false;
+        player.invulnTimer = 0;
+        player.squashX = 1;
+        player.squashY = 1;
+
+        gameState = 'PLAYING';
+        overlayModal.classList.add('hidden');
+        updateHUD();
+        triggerCharacterVocal('STOMP');
+      }
+
+      function endGame() {
+        gameState = 'GAMEOVER';
+        if (score > bestScore) {
+          bestScore = score;
+          saveBestScore(bestScore);
+        }
+        modalTitle.innerHTML = `ENCORE <span class="text-rose-500">OVER!</span>`;
+        modalSubtitle.textContent = 'The crowd wants more! Step back up to the mic and stomp those blown amps.';
+        finalScoreText.textContent = score.toLocaleString();
+        bestScoreText.textContent = bestScore.toLocaleString();
+        finalStatsBox.classList.remove('hidden');
+        startBtn.textContent = 'PLAY AGAIN';
+        overlayModal.classList.remove('hidden');
+      }
+
+      function triggerJumpOrSlam() {
+        if (gameState !== 'PLAYING') return;
+        audio.unlock();
+        if (player.grounded) {
+          player.vy = player.jumpForce;
+          player.grounded = false;
+          player.slamming = false;
+          player.squashX = 0.78;
+          player.squashY = 1.25;
+          spawnParticles(player.x + player.width / 2, player.y + player.height, '#f59e0b', 8);
+        } else if (!player.slamming) {
+          // Mid-air Ground-Slam Dive
+          player.slamming = true;
+          player.vy = 1150;
+          player.squashX = 0.72;
+          player.squashY = 1.32;
+          spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#f97316', 10);
+        }
+      }
+
+      function executeGroundSlamImpact() {
+        player.slamming = false;
+        player.squashX = 1.42;
+        player.squashY = 0.62;
+        screenShake = 11;
+
+        const centerX = player.x + player.width / 2;
+        const floorY = logicalHeight - floorHeight;
+        spawnParticles(centerX, floorY, '#f59e0b', 20);
+        spawnParticles(centerX, floorY, '#ef4444', 12);
+
+        triggerCharacterVocal('SLAM');
+
+        // Shockwave squashes nearby hazards on stage
+        const slamRadius = 155;
+        let slammedCount = 0;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.type === 'AMP' || it.type === 'CRAWLER') {
+            const itemCenterX = it.x + it.w / 2;
+            const dist = Math.abs(itemCenterX - centerX);
+            if (dist <= slamRadius && it.y + it.h >= floorY - 125) {
+              slammedCount++;
+              const pts = 200 * combo;
+              score += pts;
+              combo = Math.min(10, combo + 1);
+              spawnParticles(itemCenterX, it.y + it.h / 2, '#f43f5e', 16);
+              spawnFloatingText(itemCenterX, it.y - 8, `SLAM +${pts}`, '#fb923c', 1.05);
+              items.splice(i, 1);
+            }
+          }
+        }
+        if (slammedCount > 0) updateHUD();
+      }
+
+      // --- Keyboard Controls ---
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          if (gameState === 'PLAYING' && !player.grounded) {
+            e.preventDefault();
+            triggerJumpOrSlam();
+          }
+        }
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (gameState === 'PLAYING') {
+            triggerJumpOrSlam();
+          } else {
+            startGame();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+      });
+
+      // --- On-Screen Arcade Buttons ---
+      function bindHoldButton(btn, keyName) {
+        if (!btn) return;
+        const start = (e) => {
+          e.preventDefault();
+          audio.unlock();
+          keys[keyName] = true;
+          btn.classList.add('is-pressed');
+        };
+        const end = (e) => {
+          if (e) e.preventDefault();
+          keys[keyName] = false;
+          btn.classList.remove('is-pressed');
+        };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', end);
+        btn.addEventListener('pointerleave', end);
+        btn.addEventListener('pointercancel', end);
+      }
+
+      bindHoldButton(document.getElementById('btnLeft'), 'left');
+      bindHoldButton(document.getElementById('btnRight'), 'right');
+
+      const btnJump = document.getElementById('btnJump');
+      if (btnJump) {
+        btnJump.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btnJump.classList.add('is-pressed');
+          triggerJumpOrSlam();
+        });
+        const releaseJumpBtn = () => btnJump.classList.remove('is-pressed');
+        btnJump.addEventListener('pointerup', releaseJumpBtn);
+        btnJump.addEventListener('pointerleave', releaseJumpBtn);
+        btnJump.addEventListener('pointercancel', releaseJumpBtn);
+      }
+
+      // --- Direct Canvas Touch / Drag & Tap / Swipe Gestures ---
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchMovedHorizontally = false;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (gameState !== 'PLAYING') return;
+        audio.unlock();
+        const rect = canvas.getBoundingClientRect();
+        pointerActive = true;
+        pointerTargetX = e.clientX - rect.left;
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+        touchMovedHorizontally = false;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerActive || gameState !== 'PLAYING') return;
+        const rect = canvas.getBoundingClientRect();
+        pointerTargetX = e.clientX - rect.left;
+
+        if (Math.abs(e.clientX - touchStartX) > 14) {
+          touchMovedHorizontally = true;
+        }
+
+        // Swipe up to jump, swipe down in air to slam
+        if (touchStartY - e.clientY > 34) {
+          triggerJumpOrSlam();
+          touchStartY = e.clientY;
+        } else if (e.clientY - touchStartY > 34 && !player.grounded) {
+          triggerJumpOrSlam();
+          touchStartY = e.clientY;
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (pointerActive && gameState === 'PLAYING' && !touchMovedHorizontally) {
+          // Quick tap on canvas triggers jump or mid-air slam
+          if (Math.abs(e.clientY - touchStartY) < 20) {
+            triggerJumpOrSlam();
+          }
+        }
+        pointerActive = false;
+        pointerTargetX = null;
+      });
+
+      window.addEventListener('pointercancel', () => {
+        pointerActive = false;
+        pointerTargetX = null;
+      });
+
+      // --- Header & Modal Buttons ---
+      startBtn.addEventListener('click', startGame);
+
+      muteBtn.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        soundOnIcon.classList.toggle('hidden', audio.muted);
+        soundOffIcon.classList.toggle('hidden', !audio.muted);
+        if (!audio.muted) audio.unlock();
+      });
+
+      vocalTestBtn.addEventListener('click', () => {
+        const categories = ['STOMP', 'COMBO', 'SLAM'];
+        const cat = categories[vocalEventCounter % categories.length];
+        triggerCharacterVocal(cat);
+      });
+
+      // --- Spawning Collectibles & Stompable Stage Hazards ---
+      function spawnEntity() {
+        const difficulty = Math.min(2.2, 1 + score / 2500);
+        const roll = Math.random();
+        const margin = 32;
+        const safeSpan = Math.max(60, logicalWidth - margin * 2 - 48);
+        const spawnX = margin + Math.random() * safeSpan;
+
+        if (roll < 0.38) {
+          // Golden Stage Microphone
+          items.push({
+            type: 'MIC',
+            x: spawnX,
+            y: -45,
+            w: 34,
+            h: 44,
+            vx: (Math.random() - 0.5) * 40,
+            vy: (175 + Math.random() * 85) * difficulty,
+            rot: (Math.random() - 0.5) * 0.4,
+            vRot: (Math.random() - 0.5) * 2
+          });
+        } else if (roll < 0.62) {
+          // Country-Soul Musical Note
+          items.push({
+            type: 'NOTE',
+            x: spawnX,
+            y: -40,
+            w: 34,
+            h: 38,
+            vx: 0,
+            vy: (160 + Math.random() * 80) * difficulty,
+            rot: 0,
+            vRot: 1.5
+          });
+        } else if (roll < 0.84) {
+          // Blown Feedback Amp (Falling - Stompable!)
+          items.push({
+            type: 'AMP',
+            x: spawnX,
+            y: -50,
+            w: 48,
+            h: 44,
+            vx: 0,
+            vy: (205 + Math.random() * 100) * difficulty,
+            rot: 0,
+            vRot: 0
+          });
+        } else {
+          // Rowdy Stage Monitor Speaker (Rolls across stage - Stompable!)
+          const fromLeft = Math.random() < 0.5;
+          items.push({
+            type: 'CRAWLER',
+            x: fromLeft ? -48 : logicalWidth + 10,
+            y: logicalHeight - floorHeight - 40,
+            w: 46,
+            h: 40,
+            vx: (fromLeft ? 1 : -1) * (150 + Math.random() * 85) * difficulty,
+            vy: 0,
+            rot: 0,
+            vRot: 0
+          });
+        }
+      }
+
+      // --- Simulation Update ---
+      function update(dt) {
+        stageLightsPhase += dt * 1.8;
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 520 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Floating Texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Comic Speech Bubbles
+        for (let i = speechBubbles.length - 1; i >= 0; i--) {
+          const sb = speechBubbles[i];
+          sb.life -= dt;
+          sb.popScale += (1 - sb.popScale) * Math.min(1, dt * 18);
+          if (sb.life <= 0) speechBubbles.splice(i, 1);
+        }
+
+        // Animate mouth / squash even on title screen when testing vocals
+        if (player.singAnim > 0) player.singAnim -= dt;
+        player.squashX += (1 - player.squashX) * Math.min(1, dt * 14);
+        player.squashY += (1 - player.squashY) * Math.min(1, dt * 14);
+
+        if (gameState !== 'PLAYING') return;
+
+        // Horizontal Movement
+        let moveDir = 0;
+        if (keys.left) moveDir -= 1;
+        if (keys.right) moveDir += 1;
+
+        if (pointerActive && pointerTargetX !== null) {
+          const playerCenter = player.x + player.width / 2;
+          const diff = pointerTargetX - playerCenter;
+          if (Math.abs(diff) > 8) {
+            moveDir = Math.sign(diff);
+          }
+        }
+
+        if (moveDir !== 0) {
+          player.vx = moveDir * player.speed;
+          player.facing = moveDir;
+        } else {
+          player.vx *= Math.pow(0.001, dt);
+          if (Math.abs(player.vx) < 5) player.vx = 0;
+        }
+
+        player.x += player.vx * dt;
+        player.x = Math.max(8, Math.min(logicalWidth - player.width - 8, player.x));
+
+        // Vertical Gravity & Floor Collision
+        const groundY = logicalHeight - floorHeight - player.height;
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+
+        if (player.y >= groundY) {
+          const wasSlamming = player.slamming;
+          if (!player.grounded && player.vy > 220 && !wasSlamming) {
+            player.squashX = 1.24;
+            player.squashY = 0.78;
+          }
+          player.y = groundY;
+          player.vy = 0;
+          player.grounded = true;
+          if (wasSlamming) {
+            executeGroundSlamImpact();
+          }
+        }
+
+        if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+        // Spawn Timer
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnEntity();
+          const pace = Math.max(0.42, 1.08 - score / 4500);
+          spawnTimer = pace + Math.random() * 0.35;
+        }
+
+        // Items & Collisions
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.x += it.vx * dt;
+          it.y += it.vy * dt;
+          it.rot += it.vRot * dt;
+
+          if (it.type === 'NOTE') {
+            it.x += Math.sin(performance.now() * 0.006 + i) * 65 * dt;
+          }
+
+          if (it.y > logicalHeight + 60 || it.x < -90 || it.x > logicalWidth + 90) {
+            items.splice(i, 1);
+            continue;
+          }
+
+          const pad = 6;
+          const hit =
+            player.x + pad < it.x + it.w - pad &&
+            player.x + player.width - pad > it.x + pad &&
+            player.y + pad < it.y + it.h - pad &&
+            player.y + player.height - pad > it.y + pad;
+
+          if (hit) {
+            if (it.type === 'MIC' || it.type === 'NOTE') {
+              const pts = (it.type === 'MIC' ? 100 : 75) * combo;
+              score += pts;
+              const prevCombo = combo;
+              combo = Math.min(10, combo + 1);
+              audio.playCatchSound(combo);
+              player.singAnim = 0.32;
+
+              if (combo !== prevCombo && (combo === 3 || combo === 5 || combo === 8 || combo === 10)) {
+                triggerCharacterVocal('COMBO');
+              }
+
+              spawnParticles(it.x + it.w / 2, it.y + it.h / 2, it.type === 'MIC' ? '#fbbf24' : '#38bdf8', 12);
+              spawnFloatingText(it.x + it.w / 2, it.y, `+${pts}`, it.type === 'MIC' ? '#fde047' : '#7dd3fc', 1);
+              items.splice(i, 1);
+              updateHUD();
+            } else {
+              const playerFeet = player.y + player.height;
+              const isStomping =
+                player.slamming ||
+                (player.vy > 60 && playerFeet <= it.y + it.h * 0.74);
+
+              if (isStomping) {
+                const stompPts = 250 * combo;
+                score += stompPts;
+                combo = Math.min(10, combo + 1);
+
+                const vocalPhrase = triggerCharacterVocal('STOMP');
+
+                player.vy = player.jumpForce * 0.74;
+                player.grounded = false;
+                player.slamming = false;
+                player.squashX = 1.35;
+                player.squashY = 0.68;
+                screenShake = 9;
+
+                spawnParticles(it.x + it.w / 2, it.y + it.h / 2, '#f43f5e', 20);
+                spawnParticles(it.x + it.w / 2, it.y + it.h / 2, '#fbbf24', 10);
+                spawnFloatingText(it.x + it.w / 2, it.y - 10, `STOMP +${stompPts}`, vocalPhrase.color, 1.15);
+
+                items.splice(i, 1);
+                updateHUD();
+              } else if (player.invulnTimer <= 0) {
+                lives -= 1;
+                combo = 1;
+                player.invulnTimer = 1.35;
+                screenShake = 12;
+
+                triggerCharacterVocal('HAZARD');
+
+                spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#ef4444', 18);
+                spawnFloatingText(player.x + player.width / 2, player.y, 'AMP SHOCK!', '#ef4444', 1.05);
+                items.splice(i, 1);
+                updateHUD();
+
+                if (lives <= 0) {
+                  endGame();
+                  return;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // --- Canvas Drawing ---
+      function drawRoundedRect(x, y, w, h, r) {
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+      }
+
+      function drawStageBackground() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, logicalHeight);
+        bgGrad.addColorStop(0, '#140c1c');
+        bgGrad.addColorStop(0.65, '#231329');
+        bgGrad.addColorStop(1, '#120a14');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+        // Sweeping Arena Spotlights
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const beamCount = 3;
+        for (let i = 0; i < beamCount; i++) {
+          const anchorX = (logicalWidth / (beamCount + 1)) * (i + 1);
+          const sway = Math.sin(stageLightsPhase + i * 2.1) * (logicalWidth * 0.22);
+          const beamGrad = ctx.createLinearGradient(anchorX, 0, anchorX + sway, logicalHeight - floorHeight);
+          beamGrad.addColorStop(0, i === 1 ? 'rgba(245, 158, 11, 0.22)' : 'rgba(225, 29, 72, 0.16)');
+          beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(anchorX - 18, 0);
+          ctx.lineTo(anchorX + 18, 0);
+          ctx.lineTo(anchorX + sway + 110, logicalHeight - floorHeight);
+          ctx.lineTo(anchorX + sway - 110, logicalHeight - floorHeight);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Speaker Stacks
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        ctx.fillRect(16, logicalHeight - floorHeight - 145, 52, 145);
+        ctx.fillRect(logicalWidth - 68, logicalHeight - floorHeight - 145, 52, 145);
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        ctx.lineWidth = 2;
+        [42, logicalWidth - 42].forEach((sx) => {
+          [logicalHeight - floorHeight - 110, logicalHeight - floorHeight - 48].forEach((sy) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, 17, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+        });
+
+        // Wooden Stage Deck
+        const floorY = logicalHeight - floorHeight;
+        const stageGrad = ctx.createLinearGradient(0, floorY, 0, logicalHeight);
+        stageGrad.addColorStop(0, '#3b2316');
+        stageGrad.addColorStop(0.22, '#24140d');
+        stageGrad.addColorStop(1, '#0f0805');
+        ctx.fillStyle = stageGrad;
+        ctx.fillRect(0, floorY, logicalWidth, floorHeight);
+
+        // Amber Trim & Footlights
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, floorY, logicalWidth, 4);
+
+        for (let lx = 45; lx < logicalWidth; lx += 90) {
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.beginPath();
+          ctx.arc(lx, floorY + 14, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawJellyRollCharacter() {
+        if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0) {
+          return;
+        }
+
+        ctx.save();
+        const centerX = player.x + player.width / 2;
+        const bottomY = player.y + player.height;
+
+        ctx.translate(centerX, bottomY);
+        ctx.scale(player.facing * player.squashX, player.squashY);
+
+        // Stage Shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 30, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Boots
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        drawRoundedRect(-22, -14, 18, 14, 5);
+        drawRoundedRect(4, -14, 18, 14, 5);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-22, -4, 18, 3);
+        ctx.fillRect(4, -4, 18, 3);
+
+        // Dark Jeans
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        drawRoundedRect(-21, -30, 17, 18, 4);
+        drawRoundedRect(4, -30, 17, 18, 4);
+        ctx.fill();
+
+        // Black Tee Base
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        drawRoundedRect(-27, -60, 54, 34, 12);
+        ctx.fill();
+
+        // Red & Black Plaid Flannel Panels
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        drawRoundedRect(-28, -60, 15, 34, 6);
+        drawRoundedRect(13, -60, 15, 34, 6);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fillRect(-28, -52, 15, 4);
+        ctx.fillRect(-28, -40, 15, 4);
+        ctx.fillRect(13, -52, 15, 4);
+        ctx.fillRect(13, -40, 15, 4);
+
+        // Heavy Gold Chain
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -54, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Head
+        ctx.fillStyle = '#f1c29b';
+        ctx.beginPath();
+        ctx.arc(0, -70, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Full Thick Beard & Mustache
+        ctx.fillStyle = '#271a12';
+        ctx.beginPath();
+        ctx.arc(0, -68, 17.5, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.lineTo(-14, -67);
+        ctx.quadraticCurveTo(0, -63, 14, -67);
+        ctx.closePath();
+        ctx.fill();
+
+        // Singing Mouth
+        if (player.singAnim > 0) {
+          ctx.fillStyle = '#7f1d1d';
+          ctx.beginPath();
+          ctx.ellipse(5, -62, 5.5, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(1, -63);
+          ctx.lineTo(9, -63);
+          ctx.stroke();
+        }
+
+        // Eyes
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(6, -73, 2.2, 0, Math.PI * 2);
+        ctx.arc(-4, -73, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stylized Face Tattoos
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(9, -70);
+        ctx.lineTo(9, -65);
+        ctx.moveTo(7, -68);
+        ctx.lineTo(11, -68);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-11, -69);
+        ctx.quadraticCurveTo(-8, -71, -6, -68);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(2, -78);
+        ctx.lineTo(10, -77);
+        ctx.stroke();
+
+        // Backward Snapback Baseball Cap
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(0, -75, 17.5, Math.PI, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(3, -83, 6, 4);
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        drawRoundedRect(-27, -78, 14, 4.5, 2);
+        ctx.fill();
+
+        // Hand & Wireless Stage Mic
+        ctx.fillStyle = '#f1c29b';
+        ctx.beginPath();
+        ctx.arc(21, -50, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(23, -52);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-2.5, -10, 5, 14);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(0, -13, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawItems() {
+        items.forEach((it) => {
+          ctx.save();
+          ctx.translate(it.x + it.w / 2, it.y + it.h / 2);
+          ctx.rotate(it.rot);
+
+          if (it.type === 'MIC') {
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            drawRoundedRect(-5, -4, 10, 22, 4);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, -10, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else if (it.type === 'NOTE') {
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(-6, 9, 7, 5, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(7, 6, 7, 5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(-1, -12, 3.5, 21);
+            ctx.fillRect(11, -15, 3.5, 21);
+            ctx.fillRect(-1, -15, 15.5, 4.5);
+          } else if (it.type === 'AMP') {
+            ctx.fillStyle = '#1e1b4b';
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            drawRoundedRect(-it.w / 2, -it.h / 2, it.w, it.h, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.arc(0, 3, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('STOMP', 0, -12);
+          } else if (it.type === 'CRAWLER') {
+            ctx.fillStyle = '#3f1d2e';
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-it.w / 2, it.h / 2);
+            ctx.lineTo(-it.w / 2 + 8, -it.h / 2);
+            ctx.lineTo(it.w / 2 - 8, -it.h / 2);
+            ctx.lineTo(it.w / 2, it.h / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(0, 2, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        });
+      }
+
+      function drawParticlesAndText() {
+        particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        floatingTexts.forEach((ft) => {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+          ctx.font = `900 ${Math.round(16 * ft.scale)}px Anton, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#09090b';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        // Comic Speech Bubbles
+        speechBubbles.forEach((sb) => {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, sb.life * 2.5);
+
+          const bubbleX = Math.max(85, Math.min(logicalWidth - 85, player.x + player.width / 2));
+          const bubbleY = Math.max(38, player.y - 26);
+
+          ctx.translate(bubbleX, bubbleY);
+          ctx.scale(sb.popScale, sb.popScale);
+
+          ctx.font = '900 16px "Permanent Marker", Anton, sans-serif';
+          const metrics = ctx.measureText(sb.text);
+          const boxW = metrics.width + 26;
+          const boxH = 30;
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.beginPath();
+          drawRoundedRect(-boxW / 2 + 3, -boxH / 2 + 3, boxW, boxH, 12);
+          ctx.fill();
+
+          ctx.fillStyle = '#fefce8';
+          ctx.strokeStyle = '#09090b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          drawRoundedRect(-boxW / 2, -boxH / 2, boxW, boxH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          // Speech Bubble Pointer Tail
+          ctx.fillStyle = '#fefce8';
+          ctx.beginPath();
+          ctx.moveTo(-6, boxH / 2 - 1);
+          ctx.lineTo(0, boxH / 2 + 10);
+          ctx.lineTo(7, boxH / 2 - 1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = sb.accentColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          drawRoundedRect(-boxW / 2 + 2.5, -boxH / 2 + 2.5, boxW - 5, boxH - 5, 10);
+          ctx.stroke();
+
+          ctx.fillStyle = '#09090b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sb.text, 0, 1);
+
+          ctx.restore();
+        });
+      }
+
+      // --- Main 60fps Game Loop ---
+      let lastTime = 0;
+      function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTime) / 1000));
+        lastTime = timestamp;
+
+        update(dt);
+
+        ctx.save();
+        if (screenShake > 0) {
+          const dx = (Math.random() - 0.5) * screenShake;
+          const dy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(dx, dy);
+        }
+
+        drawStageBackground();
+        drawItems();
+        drawJellyRollCharacter();
+        drawParticlesAndText();
+
+        ctx.restore();
+        requestAnimationFrame(gameLoop);
+      }
+
+      // Initialize immediately and again on window load
+      resizeCanvas();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        updateHUD();
+      });
+    })();
+  </script>
+</body>
+</html>
+```
